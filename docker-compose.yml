@@ -1,0 +1,26 @@
+services:
+  db:
+    # The brief says PostgreSQL 16 on default settings.
+    image: postgres:16
+    container_name: healthtech-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:?set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env}
+      ports:
+      #reachable from your computer only
+      - "${DB_PORT}:5432"
+    # load.sql uses relative \copy paths (data/*.csv), so psql must run from here.
+    working_dir: /healthtech
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./M04_Resources:/healthtech:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
