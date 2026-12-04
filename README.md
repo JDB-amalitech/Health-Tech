@@ -60,5 +60,9 @@ python scripts/refresh.py --db HealthCare --setup     # once
 python scripts/refresh.py --db HealthCare             # nightly
 python scripts/run_dq.py  --db HealthCare             # data-quality checks on their own
 ```
+to untracked all resoucres 
+git rm -r --cached M04_Resources/data
+git commit -m "Stop tracking raw data files"
+git push
 
-The full write-up of every question, how it was solved and why: [FINAL_REPORT.md](FINAL_REPORT.md).
+The full write-up of every question, how it was solved and why: [FINAL_REPORT.md](Final_README.md).
