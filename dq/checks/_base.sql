@@ -41,6 +41,3 @@ JOIN clinical.encounters r
  AND r.encounter_id   <> i.encounter_id
  AND r.admission_date >= i.discharge_date
  AND r.admission_date <= i.discharge_date + 30;
-
--- Replaced by staging.provider_move (reporting/01_staging.sql).
-DROP VIEW IF EXISTS dq.provider_move;

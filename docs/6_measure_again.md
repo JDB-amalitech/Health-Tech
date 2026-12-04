@@ -1,6 +1,6 @@
 # Step 6: Measure again
 
-**Every question now answers in under half a second, at both sizes, even on the first run of the day.** Before, on the clinical system, they took up to 17 seconds.
+**Every question now answers in under half a second, at both sizes, even on the first run of the day.** Before, on the clinical system, they took up to 17.4 seconds.
 
 Built by `measure/report.py` from every timing saved in `measure/results.csv`. Target: under 1 second.
 

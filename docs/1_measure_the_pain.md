@@ -1,6 +1,6 @@
 # Step 1: Measure the pain
 
-**We asked the four questions directly on the clinical system. 7 of 8 timings miss the 1-second target, and the slowest takes 17 seconds.**
+**We asked the four questions directly on the clinical system. 7 of 8 timings miss the 1-second target, and the slowest takes 17.4 seconds.**
 
 ## The target
 
@@ -28,6 +28,8 @@ Each question was written as plain SQL straight on the `clinical` tables, the wa
 
 Only Q1 at 1×, once warmed up, meets the target.
 
+**Why Q2 at 3× is slower "typical" (17.44 s) than "first run" (14.85 s).** At 3× the tables are far bigger than PostgreSQL's default 128 MB memory cache (`shared_buffers`). So even a "warm" run cannot keep them in memory: the saved query plans show the warm run of Q2 still reads 126,688 of its 128,410 blocks from outside that cache, almost as many as the cold run (128,224). At this size, warm and cold do the same work, and the difference is ordinary run-to-run noise on a laptop: the six warm runs ranged from 13.7 s to 18.1 s, and an earlier full measurement of the same query gave 13.6 s cold and 13.6 s warm. Both numbers are kept as measured. Either way Q2 is 14 to 18 times over the 1-second target.
+
 ## Why it is slow
 
 The clinical system is built to record one visit at a time. To answer a monthly question it has to read whole tables and match them up, every single time:
@@ -44,4 +46,15 @@ The bigger the data, the slower it gets, and all that reading competes with doct
 1. **First run of the day ("cold"):** stop the database, clear the computer's memory cache, start the database, run the question once.
 2. **Typical ("warm"):** run once and discard, then run 6 times and take the middle value (median).
 
-Every result is saved in [measure/results.csv](../measure/results.csv). Setup: PostgreSQL 16 in Docker with default settings, on a Windows 11 laptop (8 CPUs, 15.5 GB memory).
+Every result is saved in [measure/results.csv](../measure/results.csv). Each row also records the cold-cache method and the two memory settings in force (`shared_buffers` 128 MB, `work_mem` 4 MB, both PostgreSQL defaults).
+
+## The test machine, and repeating this elsewhere
+
+| | |
+|---|---|
+| Database | PostgreSQL 16.16, Docker image pinned in [docker-compose.yml](../docker-compose.yml), default settings |
+| Container | Docker Desktop on WSL2; `shm_size: 1g` (a container limit, not a PostgreSQL setting) |
+| Machine | Windows 11 laptop, 8 CPUs, 15.5 GB memory |
+| Driver | psycopg 3.3.9 ([requirements.txt](../requirements.txt)) |
+
+Absolute times depend on the hardware: a faster server will be faster for **both** the clinical system and the dashboard. What carries over is the comparison, because before and after were measured on the same machine, the same data and the same method. To repeat it on other hardware, run `measure/measure.py` for both the baseline and the dashboard on that machine and compare those two, not against the numbers above.

@@ -53,7 +53,7 @@ def main():
     res = latest_results()
     out = ["# Step 6: Measure again", "",
            "**Every question now answers in under half a second, at both sizes, even on the first run of the day.** "
-           "Before, on the clinical system, they took up to 17 seconds.", "",
+           "Before, on the clinical system, they took up to 17.4 seconds.", "",
            "Built by `measure/report.py` from every timing saved in `measure/results.csv`. Target: under 1 second.", "",
            "## The four questions: clinical system (source) vs dashboard (layer)", "",
            "Cold = first run of the day (empty memory). Warm = typical time once the data is in memory.", "",

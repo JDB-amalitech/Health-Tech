@@ -29,7 +29,7 @@ import time
 import psycopg
 from psycopg import sql
 
-from common import ROOT, conninfo, load_env, read_sql
+from common import ETL_ROLE, ROOT, conninfo, load_env, read_sql
 from run_dq import run_checks
 
 LOCK_KEY = 4_204_242   # any constant; identifies "the healthtech refresh"
@@ -77,10 +77,10 @@ def compare_with_previous(conn, run_id, counts):
 
 
 def setup(db):
-    with psycopg.connect(conninfo(db, "refresh_setup", superuser=True), autocommit=True) as c:
+    with psycopg.connect(conninfo(db, "refresh_setup", as_superuser=True), autocommit=True) as c:
         c.execute(read_sql(SETUP))
-        c.execute(sql.SQL("ALTER ROLE reporting_etl LOGIN PASSWORD {}").format(
-            sql.Literal(load_env()["REPORTING_ETL_PASSWORD"])))
+        c.execute(sql.SQL("ALTER ROLE {} LOGIN PASSWORD {}").format(
+            sql.Identifier(ETL_ROLE), sql.Literal(load_env()["REPORTING_ETL_PASSWORD"])))
     print(f"setup done on {db}: roles reporting_etl + dashboard_reader, schemas staging/reporting/dq/dashboard")
 
 
@@ -136,7 +136,7 @@ def demo_scd2(db, provider_id, new_department_id):
         for r in conn.execute(q, (provider_id,)).fetchall():
             print("  ", " | ".join(str(x) for x in r))
 
-    with psycopg.connect(conninfo(db, "scd2_demo", superuser=True)) as conn:   # one transaction
+    with psycopg.connect(conninfo(db, "scd2_demo", as_superuser=True)) as conn:   # one transaction
         show(conn, "dim_provider BEFORE:")
         conn.execute("UPDATE clinical.providers SET department_id = %s WHERE provider_id = %s",
                      (new_department_id, provider_id))

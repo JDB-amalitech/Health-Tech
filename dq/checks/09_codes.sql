@@ -3,6 +3,8 @@
 -- matches the published code format, and has exactly one description.
 -- ICD-10-CM format: letter, 2 digits, then optionally a dot and 1-4 characters
 -- (I10, N18.3, S72.001A). CPT: exactly 5 digits.
+-- Limitation: a code that passes is well-formed, NOT proven to exist in the
+-- official ICD-10 / CPT lists. That needs a reference table the extract lacks.
 SELECT 'diagnoses: icd10_code not in dotted ICD-10 format' AS check_item,
        count(*) FILTER (WHERE icd10_code !~ '^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$') AS affected_rows,
        count(*) AS base_rows
@@ -35,13 +37,13 @@ UNION ALL
 SELECT 'diagnoses: encounters with 2+ primary diagnoses',
        count(*) FILTER (WHERE primaries > 1), count(*)
 FROM (SELECT encounter_id, count(*) FILTER (WHERE is_primary) AS primaries
-      FROM clinical.diagnoses GROUP BY encounter_id) p
+      FROM clinical.diagnoses GROUP BY encounter_id) prim
 
 UNION ALL
 SELECT 'diagnoses: encounters with diagnoses but no primary',
        count(*) FILTER (WHERE primaries = 0), count(*)
 FROM (SELECT encounter_id, count(*) FILTER (WHERE is_primary) AS primaries
-      FROM clinical.diagnoses GROUP BY encounter_id) p
+      FROM clinical.diagnoses GROUP BY encounter_id) prim
 
 UNION ALL
 SELECT 'procedures: cpt_code not 5 digits',

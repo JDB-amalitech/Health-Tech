@@ -5,7 +5,7 @@
 
 ## In short
 
-The four leadership questions now answer in **under half a second**, even at about eight times today's volume. On the clinical system they took **up to 17 seconds**. The clinical system is never changed: the reporting layer can only read it, and we proved it. Before the readmission rate goes to the board, **we need three decisions from you**.
+The four leadership questions now answer in **under half a second**, even at about eight times today's volume. On the clinical system they took **up to 17.4 seconds**. The clinical system is never changed: the reporting layer can only read it, and we proved it. Before the readmission rate goes to the board, **we need three decisions from you**.
 
 ## Against your success criteria
 

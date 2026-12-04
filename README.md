@@ -1,6 +1,6 @@
 # HealthTech reporting layer
 
-**The problem.** Leadership's four monthly questions took up to 17 seconds on the clinical system, and slowed it down for doctors and nurses.
+**The problem.** Leadership's four monthly questions took up to 17.4 seconds on the clinical system, and slowed it down for doctors and nurses.
 
 **What we built.** A separate, read-only **dashboard** inside PostgreSQL that answers all four questions in under half a second. It is refreshed every night, and the clinical system is never changed.
 
@@ -10,7 +10,7 @@
 
 | Step | What we did | Read |
 |---|---|---|
-| 1. Measure the pain | Asked the four questions on the clinical system and timed them: up to 17 s | [docs/1_measure_the_pain.md](docs/1_measure_the_pain.md) |
+| 1. Measure the pain | Asked the four questions on the clinical system and timed them: up to 17.4 s | [docs/1_measure_the_pain.md](docs/1_measure_the_pain.md) |
 | 2. Find the data problems | 26 problems, ranked by risk, plus the holes in "readmission" | [docs/2_data_problems.md](docs/2_data_problems.md) |
 | 3. Design | One row per visit in the middle, lookups around it. Two diagrams for draw.io. | [docs/3_design.md](docs/3_design.md) · [source ERD](docs/3_design_source_erd.drawio) · [reporting ERD](docs/3_design_reporting_erd.drawio) |
 | 4. Build | How it works, the dashboard, the nightly refresh | [docs/4_build.md](docs/4_build.md) |
@@ -21,7 +21,7 @@
 
 ## See the four answers
 
-In pgAdmin or DBeaver, connect to the database `HealthCare` and open **Schemas → dashboard → Views**:
+In pgAdmin or DBeaver, connect to the database `HealthCare` (the `DB_NAME` you set in `.env`; the commands below assume it is `HealthCare`) and open **Schemas → dashboard → Views**:
 
 | View | Question |
 |---|---|
@@ -48,7 +48,8 @@ The views are read-only. Giving someone access is in [docs/4_build.md](docs/4_bu
 
 ```
 # 1. Copy .env.example to .env and fill in DB_USER, DB_PASSWORD, DB_NAME=HealthCare, REPORTING_ETL_PASSWORD
-pip install "psycopg[binary]"
+#    (DB_NAME must be HealthCare, or replace HealthCare with your name in every command below)
+pip install -r requirements.txt     # pinned: psycopg[binary]==3.3.9
 
 # 2. Start PostgreSQL 16 and load the hospital's extract with its own, unchanged scripts
 docker compose up -d

@@ -9,3 +9,5 @@ __pycache__/
 # Local run outputs
 dq/results/
 measure/plans/
+# Raw source data (kept locally, not in git)
+M04_Resources/data/

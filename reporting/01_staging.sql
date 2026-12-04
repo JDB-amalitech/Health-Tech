@@ -97,6 +97,8 @@ CREATE TABLE IF NOT EXISTS staging.provider (
 );
 
 -- Provider moves recovered from encounters (Phase 3, dq/checks/19).
+-- This table replaced an earlier view dq.provider_move; drop it if still there.
+DROP VIEW IF EXISTS dq.provider_move;
 CREATE TABLE IF NOT EXISTS staging.provider_move (
     provider_id       int  PRIMARY KEY,
     old_department_id int  NOT NULL,

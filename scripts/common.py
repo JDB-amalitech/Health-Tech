@@ -8,6 +8,11 @@ import psycopg
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Name of the read-only ETL role. Not a secret: it is fixed by
+# reporting/00_roles_schemas.sql, which creates it and grants its rights.
+# Its password comes from .env (REPORTING_ETL_PASSWORD).
+ETL_ROLE = "reporting_etl"
+
 
 def load_env(path=ROOT / ".env"):
     env = {}
@@ -19,13 +24,13 @@ def load_env(path=ROOT / ".env"):
     return env
 
 
-def conninfo(db=None, app="healthtech", superuser=False):
-    """Connection string. Default: the reporting_etl role (read-only on clinical).
-    superuser=True only for one-time setup and the SCD2 demo.
+def conninfo(db=None, app="healthtech", as_superuser=False):
+    """Connection string. Default: the ETL_ROLE (read-only on clinical).
+    as_superuser=True only for one-time setup and the SCD2 demo.
     db=None means the original extract database (DB_NAME in .env)."""
     env = load_env()
-    user, pw = ((env["DB_USER"], env["DB_PASSWORD"]) if superuser
-                else ("reporting_etl", env["REPORTING_ETL_PASSWORD"]))
+    user, pw = ((env["DB_USER"], env["DB_PASSWORD"]) if as_superuser
+                else (ETL_ROLE, env["REPORTING_ETL_PASSWORD"]))
     return psycopg.conninfo.make_conninfo(
         host="localhost", port=env["PORT_DB"], dbname=db or env["DB_NAME"],
         user=user, password=pw, application_name=app)

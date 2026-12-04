@@ -6,7 +6,7 @@
 
 ## 1. Summary
 
-**The problem.** Leadership asks four questions every month. Asked directly on the clinical database, they took up to **17 seconds** each, and that work slowed the system doctors and nurses use to record care.
+**The problem.** Leadership asks four questions every month. Asked directly on the clinical database, they took up to **17.4 seconds** each, and that work slowed the system doctors and nurses use to record care.
 
 **What was built.** A separate reporting layer inside the same PostgreSQL database. It reads the clinical tables (read-only), cleans the data, stores it in a star schema, and pre-computes the four answers every night. People open four read-only **dashboard** views.
 
@@ -156,7 +156,7 @@ Others: 420 duplicate bills, 252 duplicate visits, 311 bills for visits that don
 | S4 same-day return = one continuous stay | 1,519 / 27,309 | 5.56% |
 | **S5 match duplicate patient records as one person** | **1,542 / 27,309** | **5.65%** |
 
-**The definition alone moves the rate from 8.9% to 5.65%**, more than any cleaning fix. That is why it goes to leadership for sign-off (section 10). → [docs/2_data_problems.md](docs/2_data_problems.md)
+**The definition alone moves the rate from 8.9% to 5.65%**, more than any cleaning fix. That is why it goes to leadership for sign-off (section 12). → [docs/2_data_problems.md](docs/2_data_problems.md)
 
 ---
 
@@ -614,6 +614,24 @@ The whole pipeline was re-run end to end on `HealthCare`: the build, the data-qu
 | `scale_up.py` usage example wrote to folders the project doesn't use | Corrected to `M04_Resources/scale_1x/data` and `scale_3x/data` |
 | README had no steps for creating `.env` or loading the data | Added: `.env`, `pip install`, loading with the hospital's own `schema.sql`/`load.sql` |
 
+**After the code review (sloppiness report).** All results were re-checked afterwards: the refresh gave identical row counts in all 25 tables and identical results for all 113 data-quality checks.
+
+| Review point | Fix |
+|---|---|
+| Unclear aliases (`pk`, `g`, `c`, `p`, `f`, `ip`, `ed`) in checks 01, 09 and 11 | Renamed to `key_counts`, `dupes`, `copies`, `prim`, `per_stay`, `has_inpatient`, `has_emergency` |
+| `superuser` flag name; ETL role name written inline | `as_superuser`; role name is one documented constant `ETL_ROLE` (it is fixed by `00_roles_schemas.sql` and is not a secret) |
+| Cleanup statement inside the DQ setup file | Moved to `reporting/01_staging.sql`, next to the table that replaced the old view |
+| Q2 at 3× slower warm than cold | Explained in docs 1 from the saved query plans: at 3× the data doesn't fit in PostgreSQL's memory cache, so warm and cold do the same work. Numbers kept as measured |
+| Check 11 counts could be misread | Header now says counts are per index stay; rows 1 and 2 are exclusive and row 3 is their sum |
+| `05_refresh.sql` ordering and unique-index assumptions | Both written down as contracts; a guard stops with a clear message if a view has no unique index |
+| Moving censoring window (check 16); "valid" ICD-10 means format only (check 09) | Both stated in the check headers |
+| `person_key` is built from names and dates of birth | Privacy note in check 03: it stays in internal schemas, never in a dashboard view or report |
+| Unpinned driver and Docker image | `requirements.txt` (`psycopg[binary]==3.3.9`); image pinned to the exact PostgreSQL 16.16 image all timings were taken on |
+| Timings tied to one laptop | Test machine documented in docs 1, with how to repeat the comparison on other hardware |
+| `DB_NAME` must be `HealthCare`; "17 seconds" vs the measured 17.44 s | README states it; headline is now 17.4 s everywhere |
+
+Two review points were not changed because they are not true of the work: `reporting/00`–`04` exist (all six build files are in the repo), and `FINAL_REPORT.md` exists (it was not yet committed when the review ran).
+
 ---
 
 ## 15. Where everything is
@@ -621,6 +639,7 @@ The whole pipeline was re-run end to end on `HealthCare`: the build, the data-qu
 | Folder / file | Holds |
 |---|---|
 | `README.md` | Overview and how to run |
+| `requirements.txt` | The one Python dependency, pinned |
 | `docs/1_…` to `docs/8_…` | One document per step, plus the two draw.io diagrams |
 | `reporting/00`–`05` | The build, run in order |
 | `dq/checks/` | 20 data-quality checks plus `_base.sql` |
