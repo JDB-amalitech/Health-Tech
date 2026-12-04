@@ -27,7 +27,7 @@ Everything lives in the same PostgreSQL database, in separate areas (schemas). D
 | `dashboard.q3_specialty_activity_by_month` | How busy each specialty is | month × specialty × visit type (outpatient, inpatient, emergency) |
 | `dashboard.q4_revenue_by_specialty_by_month` | Where the money comes from | month × specialty |
 
-**They are read-only.** A dashboard user can open these four views and nothing else: not the clinical tables, not the working areas. Tested: [evidence/refresh_proofs/access_test.txt](../evidence/refresh_proofs/access_test.txt).
+**They are read-only.** A dashboard user can open these four views and nothing else: not the clinical tables, not the working areas. Tested: see [5_prove_its_safe.md](5_prove_its_safe.md).
 
 **To give someone access** (run once by the database administrator):
 

@@ -17,7 +17,7 @@ The sample data is small, so we grew it with the provided `scripts/scale_up.py`.
 
 ## Results on the clinical system
 
-The SQL is in [queries/baseline/](../queries/baseline/).
+Each question was written as plain SQL straight on the `clinical` tables, the way an analyst would ask it today (the "baseline").
 
 | Question | 1× first run | 1× typical | 3× first run | 3× typical |
 |---|---:|---:|---:|---:|

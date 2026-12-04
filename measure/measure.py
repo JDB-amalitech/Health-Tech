@@ -2,8 +2,9 @@
 """
 measure.py - time the four questions honestly (cold + warm), before and after.
 
-For every queries/<set>/*.sql file (default sets: baseline = plain SQL on
-clinical, reporting = the star schema / pre-computed views), on one database:
+For every <folder>/*.sql file given with --queries (one query per file; the
+folder name becomes the query set, e.g. baseline = plain SQL on clinical,
+reporting = SELECT * FROM dashboard.q<n>_...), on one database:
 
   1. COLD run   : stop PostgreSQL, drop the OS page cache inside Docker's Linux
                   VM, start PostgreSQL, then run the query once and time it.
@@ -35,8 +36,8 @@ Cold-cache method (written into every result file):
 
 Usage
 -----
-  python measure/measure.py --db clinical_1x
-  python measure/measure.py --db clinical_3x --queries queries/reporting --only q1
+  python measure/measure.py --db clinical_1x --queries <folder>/baseline <folder>/reporting
+  python measure/measure.py --db clinical_3x --queries <folder>/reporting --only q1
 Each query appends one row to measure/results.csv; plans go to measure/plans/.
 """
 
@@ -134,8 +135,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", required=True, help="clinical_1x or clinical_3x")
-    ap.add_argument("--queries", nargs="+", default=["queries/baseline", "queries/reporting"],
-                    help="one or more folders of .sql files")
+    ap.add_argument("--queries", nargs="+", required=True,
+                    help="one or more folders of .sql files (one query per file)")
     ap.add_argument("--only", help="run only files whose name starts with this")
     ap.add_argument("--warm", type=int, default=6, help="warm runs kept (5-7)")
     ap.add_argument("--budget-ms", type=float, default=1000.0,

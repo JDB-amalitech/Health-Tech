@@ -37,18 +37,27 @@ The views are read-only. Giving someone access is in [docs/4_build.md](docs/4_bu
 | Folder | Holds |
 |---|---|
 | `docs/` | The 8 steps above |
+| `M04_Resources/` | The hospital's extract, `schema.sql` and `load.sql`, used unchanged |
 | `reporting/` | The build, files `00`–`05`, run in order |
 | `dq/checks/` | The data-quality checks, one per file |
 | `scripts/` | `refresh.py` (nightly job), `run_dq.py` (checks), `scale_up.py` (test data) |
-| `queries/` | The four questions: `baseline/` on the clinical system, `reporting/` on the dashboard |
-| `measure/` | The timing tool and every timing taken (`results.csv`) |
+| `measure/` | The timing tool (`measure.py`), the report builder (`report.py`) and every timing taken (`results.csv`) |
 | `experiments/` | The index and MongoDB-style tests (throwaway copy only) |
-| `evidence/` | Saved proof for every claim |
 
 ## Run it
 
 ```
+# 1. Copy .env.example to .env and fill in DB_USER, DB_PASSWORD, DB_NAME=HealthCare, REPORTING_ETL_PASSWORD
+pip install "psycopg[binary]"
+
+# 2. Start PostgreSQL 16 and load the hospital's extract with its own, unchanged scripts
 docker compose up -d
+docker exec -w /healthtech healthtech-db sh -c 'psql -U "$POSTGRES_USER" -d HealthCare -v ON_ERROR_STOP=1 -f schema.sql -f load.sql'
+
+# 3. Build the reporting layer, then refresh it nightly
 python scripts/refresh.py --db HealthCare --setup     # once
 python scripts/refresh.py --db HealthCare             # nightly
+python scripts/run_dq.py  --db HealthCare             # data-quality checks on their own
 ```
+
+The full write-up of every question, how it was solved and why: [FINAL_REPORT.md](FINAL_REPORT.md).

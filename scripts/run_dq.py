@@ -6,7 +6,7 @@ Contract for every check file: it returns rows of
     check_item text, affected_rows bigint, base_rows bigint
 Files starting with "_" are setup (shared views in the dq schema) and run
 first. Results go to the dq.dq_results table (history) and, when run from the
-command line, also to evidence/dq/<db>_<utc>/. Runs as reporting_etl, which
+command line, also to dq/results/<db>_<utc>/. Runs as reporting_etl, which
 can only read clinical. The refresh runner (refresh.py) calls run_checks().
 
 Usage
@@ -60,7 +60,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", help="database (default: DB_NAME from .env, the original extract)")
     ap.add_argument("--only", help="run only checks whose file name starts with this")
-    ap.add_argument("--out", default="evidence/dq")
+    ap.add_argument("--out", default="dq/results")
     args = ap.parse_args()
 
     db = args.db or load_env()["DB_NAME"]

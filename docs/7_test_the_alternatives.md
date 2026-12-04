@@ -58,4 +58,4 @@ All four leadership questions are in the right-hand column.
 
 **Verdict: no MongoDB.** If a single-patient timeline screen is ever needed, PostgreSQL can serve it as a document view, using the shape already tested here, with no second database to buy, run and keep in sync.
 
-Raw outputs: [evidence/index_and_jsonb_tests/](../evidence/index_and_jsonb_tests/).
+To repeat a test (throwaway copy only): `bash experiments/run.sh clinical_1x_idx experiments/02_index_camp.sql`.

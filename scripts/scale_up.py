@@ -24,8 +24,8 @@ How it works
 Usage
 -----
   python scale_up.py --src M04_Resources/data --dry-run
-  python scale_up.py --src M04_Resources/data --out M04_Resources/data_1x --factor 10
-  python scale_up.py --src M04_Resources/data --out M04_Resources/data_3x --factor 30
+  python scale_up.py --src M04_Resources/data --out M04_Resources/scale_1x/data --factor 10
+  python scale_up.py --src M04_Resources/data --out M04_Resources/scale_3x/data --factor 30
 
 Before the first run: check CONFIG below against schema.sql. If a column name
 is wrong, the script stops and prints the real column names of that CSV.

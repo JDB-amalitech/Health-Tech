@@ -67,6 +67,7 @@ def compare_with_previous(conn, run_id, counts):
     """Re-run proof: same source -> same row counts as the previous good run."""
     prev = conn.execute(
         "SELECT run_id, row_counts FROM reporting.refresh_log WHERE step = 'total' AND status = 'ok'"
+        " AND NOT row_counts ? 'partial_steps'"          # skip --step runs: no table counts
         " AND run_id < %s ORDER BY run_id DESC LIMIT 1", (run_id,)).fetchone()
     if not prev:
         return print("   (first successful run - nothing to compare)")

@@ -57,7 +57,7 @@ def read_sql(path):
 
 
 def run_dir(base, db):
-    """evidence/<base>/<db>_<utc stamp>/ , created."""
+    """<base>/<db>_<utc stamp>/ under the project root, created."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / base / f"{db}_{stamp}"
     out.mkdir(parents=True, exist_ok=True)
